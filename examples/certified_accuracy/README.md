@@ -12,17 +12,18 @@ training code, or us. Only the Lean kernel is trusted.
 python3 examples/certified_accuracy/certify.py     # honest claim only, about 1.5 minutes
 ```
 
-Requires the built `OpenTheory` library (`lake build`). Generated Lean files and logs go to `out/`.
+Requires a built core checkout (`lake build` in `../open-theory`, or set `OPENTHEORY_CORE`). Generated
+Lean files and logs go to `out/`.
 
 ## As a certificate anyone can check
 
 ```bash
-interfaces/cli/ot certify heldout examples/certified_accuracy/model/pacbayes_digits64.json --out /tmp/cert
-interfaces/cli/ot verify /tmp/cert
+../open-theory/interfaces/cli/ot certify heldout examples/certified_accuracy/model/pacbayes_digits64.json --out /tmp/cert
+../open-theory/interfaces/cli/ot verify /tmp/cert
 ```
 
 The same claim as a v0.1 bundle (data only, no Lean source). `ot verify` writes the theorem from the
-`heldout-error` template and checks it with the kernel. The conformance suite
+`heldout-error` template and checks it with the kernel. The core's conformance suite
 (`tests/conformance/heldout_verify.py`) covers 14 forgeries.
 
 ## What happens

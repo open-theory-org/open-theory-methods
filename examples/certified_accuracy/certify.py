@@ -19,6 +19,7 @@ Usage:
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -26,6 +27,9 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# The core repository (open-theory-org/open-theory), whose Lean kernel checks the claim:
+# $OPENTHEORY_CORE, else a sibling checkout (built with `lake build`).
+CORE = Path(os.environ.get("OPENTHEORY_CORE") or ROOT.parent / "open-theory")
 sys.path.insert(0, str(ROOT / "methods" / "statistical"))
 from pacbayes_mlp_certificate import error_count, parameter_count, validate  # noqa: E402
 import binomial_bound  # noqa: E402
@@ -179,7 +183,7 @@ def main():
           + ("   [network weight tampered]" if args.tamper_weight is not None else ""))
     print("Lean kernel checking...", flush=True)
     t0 = time.time()
-    res = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT, capture_output=True, text=True)
+    res = subprocess.run(["lake", "env", "lean", str(path)], cwd=CORE, capture_output=True, text=True)
     dt = time.time() - t0
     out = (res.stdout + res.stderr).splitlines()
     errs = [i for i, l in enumerate(out) if ": error" in l]

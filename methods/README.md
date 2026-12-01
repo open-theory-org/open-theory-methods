@@ -1,7 +1,8 @@
 # methods/: producing evidence
 
-Producers are **untrusted**. A method is only as strong as its level in [`catalog/methods/`](../catalog/), and
-CI rejects any file here that has no manifest.
+Producers are **untrusted**. A method is only as strong as its level in the core's
+[`catalog/methods/`](https://github.com/open-theory-org/open-theory/tree/main/catalog/methods), and the
+core's CI rejects any file here that has no manifest.
 
 | Folder | Today |
 | --- | --- |

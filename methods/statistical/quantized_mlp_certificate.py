@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from fractions import Fraction
 from pathlib import Path
 
@@ -217,12 +218,17 @@ def train(output):
     print(json.dumps(artifact["certificate"], indent=2))
 
 
+# The core repository (open-theory-org/open-theory), where the generated Lean file lives:
+# $OPENTHEORY_CORE, else a sibling checkout.
+CORE = Path(os.environ.get("OPENTHEORY_CORE") or Path(__file__).resolve().parents[3] / "open-theory")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["train", "verify", "export"])
     parser.add_argument("artifact", type=Path)
     parser.add_argument("--lean-output", type=Path,
-                        default=Path("examples/certified_accuracy/lean/CertifiedDigits/QuantizedMLPDigits.lean"))
+                        default=CORE / "formal/certificates/CertifiedDigits/QuantizedMLPDigits.lean")
     args = parser.parse_args()
     if args.mode == "train":
         train(args.artifact)

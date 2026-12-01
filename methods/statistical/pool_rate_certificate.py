@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -25,11 +26,15 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+# The core repository (open-theory-org/open-theory): $OPENTHEORY_CORE, else a sibling checkout.
+CORE = Path(os.environ.get("OPENTHEORY_CORE") or HERE.parents[2] / "open-theory")
 sys.path.insert(0, str(HERE))
 import binomial_bound  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("ot_merkle", ROOT / "verifier" / "core" / "merkle.py")
+if not (CORE / "verifier" / "core" / "merkle.py").is_file():
+    sys.exit(f"error: no core checkout at {CORE}: clone open-theory-org/open-theory next to this repository "
+             "or set OPENTHEORY_CORE")
+_spec = importlib.util.spec_from_file_location("ot_merkle", CORE / "verifier" / "core" / "merkle.py")
 merkle = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(merkle)
 
@@ -322,7 +327,7 @@ def prove(args) -> None:
     ref = lambda name: {"path": name, "sha256": hashlib.sha256((out / name).read_bytes()).hexdigest()}
     write_json(out / "beacon.json", beacon)
     write_json(out / "sample.json", sample)
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=CORE, capture_output=True, text=True).stdout.strip()
     cert = {
         "format": "opentheory-certificate/0.1",
         "claim": claim,
@@ -331,7 +336,7 @@ def prove(args) -> None:
                      "beacon": ref("beacon.json"), "sample": ref("sample.json")},
         "assumptions": ASSUMPTIONS + {"judged-rate": ["A9-gold-labels"], "rate-gap": ["A10-group-membership"],
                                       "rate-ratio": ["A10-group-membership"]}.get(claim["type"], []),
-        "pins": {"lean_toolchain": (ROOT / "lean-toolchain").read_text().strip(), "opentheory_commit": head},
+        "pins": {"lean_toolchain": (CORE / "lean-toolchain").read_text().strip(), "opentheory_commit": head},
     }
     write_json(out / "certificate.json", cert)
     print(summary)

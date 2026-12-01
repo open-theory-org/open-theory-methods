@@ -9,13 +9,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+# The core repository (open-theory-org/open-theory): $OPENTHEORY_CORE, else a sibling checkout.
+CORE = Path(os.environ.get("OPENTHEORY_CORE") or HERE.parents[2] / "open-theory")
 sys.path.insert(0, str(HERE))
 import binomial_bound  # noqa: E402
 from pacbayes_mlp_certificate import error_count  # noqa: E402
@@ -40,8 +42,8 @@ def certify(model: dict, rows: list, out: Path, scale=10_000, delta_den=20,
     out.mkdir(parents=True, exist_ok=True)
     model_sha = write_json(out / "model.json", model)
     data_sha = write_json(out / "heldout.json", {"rows": rows})
-    toolchain = (ROOT / "lean-toolchain").read_text().strip()
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    toolchain = (CORE / "lean-toolchain").read_text().strip()
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=CORE, capture_output=True, text=True).stdout.strip()
     cert = {
         "format": "opentheory-certificate/0.1",
         "claim": {"type": "heldout-error", "version": "0.1", "errors": k,
